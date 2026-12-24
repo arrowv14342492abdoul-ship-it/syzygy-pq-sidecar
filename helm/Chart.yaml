@@ -1,0 +1,19 @@
+apiVersion: v2
+name: syzygy-pq-sidecar
+description: Transparent TLS 1.3 Post-Quantum Sidecar Proxy (FIPS 203 X25519MLKEM768 / MLKEM1024 + FIPS 204 ML-DSA-87 Attestation) solving the Dec 2026 Istio/Envoy FIPS PQC Blocker & Jan 1, 2027 CNSA 2.0 Mandate.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - post-quantum
+  - pqc
+  - tls-1.3
+  - ml-kem
+  - ml-dsa-87
+  - cnsa-2.0
+  - istio
+  - envoy
+  - sidecar
+maintainers:
+  - name: Syzygy Holdings B.V. (EU) / Syzygy Defense, Inc. (US)
+    url: https://syzygy-pqc.com

@@ -1,0 +1,64 @@
+{
+  "name": "@syzygy-pqc/pq-sidecar",
+  "version": "1.0.0",
+  "description": "Apache-2.0 Drop-In Transparent TLS 1.3 Post-Quantum Sidecar Proxy (FIPS 203 X25519MLKEM768 / SecP384r1MLKEM1024 / MLKEM1024 + FIPS 204 ML-DSA-87 attestation headers) solving the Dec 2026 Istio/Envoy BoringSSL FIPS PQC blocker and Jan 1, 2027 CNSA 2.0 mandate without modifying application code.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Syzygy Holdings B.V. (Standalone EU Entity) & Syzygy Defense, Inc. (Standalone US Entity)",
+  "homepage": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-pq-sidecar#readme",
+  "bugs": {
+    "url": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-pq-sidecar/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arrowv14342492abdoul-ship-it/syzygy-pq-sidecar.git"
+  },
+  "bin": {
+    "pq-sidecar": "bin/pq-sidecar.mjs",
+    "syzygy-pq-sidecar": "bin/pq-sidecar.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "helm/",
+    "Dockerfile",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "pqc",
+    "post-quantum",
+    "tls-1.3",
+    "ml-kem",
+    "x25519mlkem768",
+    "ml-kem-1024",
+    "ml-dsa-87",
+    "fips-203",
+    "fips-204",
+    "cnsa-2.0",
+    "istio",
+    "envoy",
+    "kubernetes",
+    "sidecar",
+    "service-mesh",
+    "cbom",
+    "cyclonedx"
+  ],
+  "scripts": {
+    "test": "node --test test/pqSidecar.test.mjs",
+    "selftest": "node bin/pq-sidecar.mjs selftest"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.8.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

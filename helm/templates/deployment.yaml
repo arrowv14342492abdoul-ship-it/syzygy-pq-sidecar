@@ -9,7 +9,7 @@ metadata:
     syzygy-pqc.io/cnsa2-ready: "true"
     syzygy-pqc.io/mesh-profile: {{ .Values.workload.meshType | quote }}
   annotations:
-    syzygy-pqc.io/sidecar-package: "@syzygy-pqc/pq-sidecar@1.0.0"
+    syzygy-pqc.io/sidecar-package: "@syzygy-pqc/pq-sidecar@1.1.0"
     syzygy-pqc.io/pq-group: {{ .Values.sidecar.pqGroup | quote }}
 spec:
   replicas: {{ .Values.replicaCount }}
@@ -22,6 +22,7 @@ spec:
         app.kubernetes.io/name: {{ .Values.workload.name }}
         syzygy-pqc.io/mesh-pq-injected: "true"
       annotations:
+        sidecar.istio.io/inject: "false"
         syzygy-pqc.io/attestation-alg: {{ .Values.sidecar.attestationAlgorithm | quote }}
     spec:
       automountServiceAccountToken: false
@@ -33,7 +34,7 @@ spec:
         - name: workload-app
           image: {{ .Values.workload.appImage }}
           ports:
-            - name: http-loopback
+            - name: app-loopback
               containerPort: {{ .Values.workload.appPort }}
               protocol: TCP
           env:
@@ -46,10 +47,15 @@ spec:
           imagePullPolicy: {{ .Values.sidecar.image.pullPolicy }}
           args:
             - "proxy"
+            - "--mode={{ .Values.sidecar.mode }}"
             - "--listen-port={{ .Values.sidecar.listenPort }}"
-            - "--upstream=http://127.0.0.1:{{ .Values.workload.appPort }}"
+            - "--health-port={{ .Values.sidecar.healthPort }}"
+            - "--upstream={{ if eq .Values.sidecar.mode \"tcp\" }}tcp{{ else }}http{{ end }}://127.0.0.1:{{ .Values.workload.appPort }}"
             - "--group={{ .Values.sidecar.pqGroup }}"
             - "--workload={{ .Values.workload.name }}"
+            {{- if .Values.sidecar.blockClassicalDowngrade }}
+            - "--block-classical-downgrade"
+            {{- end }}
             {{- if .Values.sidecar.enableMtls }}
             - "--mtls"
             {{- end }}
@@ -57,13 +63,18 @@ spec:
             - name: https-pq
               containerPort: {{ .Values.sidecar.listenPort }}
               protocol: TCP
+            - name: health-http
+              containerPort: {{ .Values.sidecar.healthPort }}
+              protocol: TCP
           env:
             - name: SYZYGY_PQ_WORKLOAD
               value: {{ .Values.workload.name | quote }}
             - name: SYZYGY_PQ_GROUP
               value: {{ .Values.sidecar.pqGroup | quote }}
-            - name: SYZYGY_PQ_UPSTREAM_URL
-              value: "http://127.0.0.1:{{ .Values.workload.appPort }}"
+            - name: SYZYGY_PQ_HEALTH_PORT
+              value: {{ .Values.sidecar.healthPort | quote }}
+            - name: SYZYGY_PQ_BLOCK_CLASSICAL
+              value: {{ .Values.sidecar.blockClassicalDowngrade | quote }}
             - name: SYZYGY_PQ_MTLS
               value: {{ .Values.sidecar.enableMtls | quote }}
           securityContext:
@@ -78,15 +89,15 @@ spec:
           readinessProbe:
             httpGet:
               path: /_syzygy/healthz
-              port: {{ .Values.sidecar.listenPort }}
-              scheme: HTTPS
+              port: {{ .Values.sidecar.healthPort }}
+              scheme: HTTP
             initialDelaySeconds: 2
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /_syzygy/healthz
-              port: {{ .Values.sidecar.listenPort }}
-              scheme: HTTPS
+              port: {{ .Values.sidecar.healthPort }}
+              scheme: HTTP
             initialDelaySeconds: 5
             periodSeconds: 20
           resources:

@@ -1,4 +1,4 @@
-# Default values for syzygy-pq-sidecar
+# Default values for syzygy-pq-sidecar v1.1.0
 replicaCount: 2
 
 workload:
@@ -10,11 +10,15 @@ workload:
 
 sidecar:
   image:
-    repository: ghcr.io/syzygy-pqc/pq-sidecar
-    tag: "1.0.0"
+    # Build locally via `docker build -t syzygy-pq-sidecar:1.1.0 .` or override with your private registry
+    repository: syzygy-pq-sidecar
+    tag: "1.1.0"
     pullPolicy: IfNotPresent
+  mode: http
   listenPort: 8443
-  pqGroup: "X25519MLKEM768:SecP384r1MLKEM1024:MLKEM1024:X25519:P-256"
+  healthPort: 8081
+  pqGroup: "X25519MLKEM768:SecP384r1MLKEM1024:MLKEM1024"
+  blockClassicalDowngrade: true
   enableMtls: true
   attestationAlgorithm: "FIPS-204-ML-DSA-87"
   resources:
